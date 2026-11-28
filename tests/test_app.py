@@ -9,6 +9,8 @@ def test_home_shows_event(client):
     assert response.status_code == 200
     assert "Gingerbread House Decorating Party" in response.text
     assert "December 13, 2026" in response.text
+    assert "1:30 PM" in response.text
+    assert "6008 Sweet Gum Drive, Wilmington, NC 28509" in response.text
     assert "Copy link" in response.text
 
 
@@ -19,6 +21,8 @@ def test_candy_signup_flow(client):
     assert "not all peppermint" not in get_page.text.lower()
     assert "Already being contributed" in get_page.text
     assert "Nothing yet" in get_page.text
+    assert 'placeholder="Jordan"' not in get_page.text
+    assert "chocolate kisses" not in get_page.text
 
     submit = client.post(
         "/candy",
@@ -66,3 +70,17 @@ def test_admin_requires_password_and_lists_signups(client):
     assert "Sam" in dashboard.text
     assert "Riley" in dashboard.text
     assert "Candy canes" in dashboard.text
+    assert "/admin/candy/" in dashboard.text
+    assert "Are you sure you want to remove this candy?" in dashboard.text
+
+    # Grab the first delete action from the page and remove that signup.
+    delete_marker = 'action="/admin/candy/'
+    start = dashboard.text.index(delete_marker) + len(delete_marker)
+    end = dashboard.text.index('/delete"', start)
+    signup_id = dashboard.text[start:end]
+    deleted = client.post(f"/admin/candy/{signup_id}/delete", follow_redirects=False)
+    assert deleted.status_code == 303
+
+    after = client.get("/admin")
+    assert after.status_code == 200
+    assert "2 people have signed up" in after.text

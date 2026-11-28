@@ -65,6 +65,8 @@ async def not_found(request: Request, _exc):
             "app_name": settings.app_name,
             "event_title": settings.event_title,
             "event_date_label": settings.event_date_label,
+            "event_time_label": settings.event_time_label,
+            "event_address": settings.event_address,
         },
         status_code=404,
     )

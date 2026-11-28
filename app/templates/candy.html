@@ -12,11 +12,11 @@
   <form method="post" action="/candy" class="stack-form" novalidate>
     <label class="field">
       <span>Your name</span>
-      <input type="text" name="name" value="{{ name }}" maxlength="120" required autocomplete="name" placeholder="Jordan">
+      <input type="text" name="name" value="{{ name }}" maxlength="120" required autocomplete="name">
     </label>
     <label class="field">
       <span>Candy you'll bring</span>
-      <input type="text" name="candy" value="{{ candy }}" maxlength="500" required placeholder="Gumdrops, candy canes, chocolate kisses…">
+      <input type="text" name="candy" value="{{ candy }}" maxlength="500" required>
     </label>
     <button type="submit" class="btn btn-primary btn-block">Add my candy</button>
   </form>

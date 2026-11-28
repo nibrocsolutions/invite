@@ -39,10 +39,29 @@
   {% if signups %}
   <ul class="response-list">
     {% for signup in signups %}
-    <li>
-      <strong>{{ signup.name }}</strong>
-      <span>{{ signup.candy }}</span>
-      <time datetime="{{ signup.created_at.isoformat() }}">{{ signup.created_at.strftime("%b %d, %Y · %I:%M %p") }} UTC</time>
+    <li class="response-row">
+      <div class="response-copy">
+        <strong>{{ signup.name }}</strong>
+        <span>{{ signup.candy }}</span>
+        <time datetime="{{ signup.created_at.isoformat() }}">{{ signup.created_at.strftime("%b %d, %Y · %I:%M %p") }} UTC</time>
+      </div>
+      <form
+        method="post"
+        action="/admin/candy/{{ signup.id }}/delete"
+        class="delete-form"
+        onsubmit="return confirm('Are you sure you want to remove this candy?');"
+      >
+        <button
+          type="submit"
+          class="btn-icon-danger"
+          aria-label="Remove candy from {{ signup.name }}"
+          title="Remove candy"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2zm1 6h2v9h-2V9zm4 0h2v9h-2V9zM7 9h2v9H7V9zm-1 12h12a1 1 0 0 0 1-1V8H5v12a1 1 0 0 0 1 1z"/>
+          </svg>
+        </button>
+      </form>
     </li>
     {% endfor %}
   </ul>

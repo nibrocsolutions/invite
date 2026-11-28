@@ -29,7 +29,8 @@
       {% block content %}{% endblock %}
     </main>
     <footer class="footer">
-      <p>{{ event_title }} · {{ event_date_label }}</p>
+      <p>{{ event_title }} · {{ event_date_label }} · {{ event_time_label }}</p>
+      <p>{{ event_address }}</p>
     </footer>
   </div>
   {% block scripts %}{% endblock %}

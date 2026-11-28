@@ -30,6 +30,8 @@ def _event_context(request: Request) -> dict:
         "app_name": settings.app_name,
         "event_title": settings.event_title,
         "event_date_label": settings.event_date_label,
+        "event_time_label": settings.event_time_label,
+        "event_address": settings.event_address,
         "event_tagline": settings.event_tagline,
         "candy_url": _candy_signup_url(request),
         "is_admin": bool(request.session.get("admin")),
@@ -202,3 +204,19 @@ async def admin_login(
 def admin_logout(request: Request) -> RedirectResponse:
     request.session.clear()
     return RedirectResponse(url="/", status_code=303)
+
+
+@router.post("/admin/candy/{signup_id}/delete")
+def admin_delete_candy(
+    signup_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> RedirectResponse:
+    if not _require_admin(request):
+        return RedirectResponse(url="/admin", status_code=303)
+
+    signup = db.get(CandySignup, signup_id)
+    if signup is not None:
+        db.delete(signup)
+        db.commit()
+    return RedirectResponse(url="/admin", status_code=303)

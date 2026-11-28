@@ -122,13 +122,20 @@ a {
 
 .date-pill {
   display: inline-block;
-  margin: 0.9rem 0 0.75rem;
+  margin: 0.9rem 0 0.55rem;
   padding: 0.35rem 0.8rem;
   border-radius: 999px;
   background: rgba(194, 59, 59, 0.9);
   color: #fff7ec;
   font-size: 0.92rem;
   animation: soft-pulse 2.8s ease-in-out infinite;
+}
+
+.address {
+  margin: 0 0 0.75rem;
+  color: rgba(255, 247, 236, 0.92);
+  font-size: 1rem;
+  font-weight: 550;
 }
 
 .lede {
@@ -365,6 +372,43 @@ a {
   gap: 0.2rem;
 }
 
+.response-row {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.response-copy {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.delete-form {
+  margin: 0;
+}
+
+.btn-icon-danger {
+  appearance: none;
+  border: 0;
+  background: rgba(194, 59, 59, 0.18);
+  color: #ffb4b4;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 160ms ease, background 160ms ease, color 160ms ease;
+}
+
+.btn-icon-danger:hover,
+.btn-icon-danger:focus-visible {
+  background: rgba(194, 59, 59, 0.35);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
 .section-title {
   margin-top: 1.5rem;
 }
@@ -378,6 +422,10 @@ a {
   text-align: center;
   color: rgba(255, 247, 236, 0.55);
   font-size: 0.85rem;
+}
+
+.footer p {
+  margin: 0.2rem 0;
 }
 
 .snow {

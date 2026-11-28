@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     # Seeded event for the first ship
     event_title: str = "Gingerbread House Decorating Party"
     event_date_label: str = "Saturday, December 13, 2026"
+    event_time_label: str = "1:30 PM"
+    event_address: str = "6008 Sweet Gum Drive, Wilmington, NC 28509"
     event_tagline: str = (
         "Frosted roofs, gumdrop trails, and a table full of candy for decorating. "
         "Paper invites already went out — this is the candy sign-up."
