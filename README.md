@@ -4,12 +4,32 @@ Mobile-friendly Python web app for event invites, RSVP follow-ups, and candy sig
 
 The first event is a **Gingerbread House Party on Saturday, December 13, 2026**. Paper invites already went out; this app starts with a shareable candy sign-up link and a host dashboard of responses.
 
-## Clone
+Invite listens on **port 8060**.
+
+## Quick start (Raspberry Pi or any Docker host)
 
 ```bash
 git clone https://github.com/nibrocsolutions/invite.git
-cd invite
 ```
+
+```bash
+cd invite
+cp .env.example .env
+# edit ADMIN_PASSWORD, SECRET_KEY, and optionally PUBLIC_BASE_URL
+docker compose up -d --build
+```
+
+On the phone, join the same Wi-Fi as the Pi and open `http://<pi-ip>:8060`.
+
+### Useful commands
+
+```bash
+docker compose logs -f
+git pull && docker compose up -d --build
+docker compose down
+```
+
+`docker compose down` keeps the `invite-data` volume. Add `-v` only when you mean to erase candy sign-ups.
 
 ## Features
 
@@ -33,17 +53,7 @@ Open http://127.0.0.1:8060
 
 Default host password: `changeme` (set `ADMIN_PASSWORD` in `.env`).
 
-## Docker on a Raspberry Pi
-
-```bash
-cp .env.example .env
-# edit ADMIN_PASSWORD, SECRET_KEY, and optionally PUBLIC_BASE_URL
-docker compose up -d --build
-```
-
-App listens on port **8060**.
-
-Useful env vars:
+## Configuration
 
 | Variable | Purpose |
 | --- | --- |

@@ -186,10 +186,17 @@ a {
   width: 100%;
 }
 
+.house-panel {
+  display: grid;
+  place-items: center;
+  padding-top: 1.75rem;
+  padding-bottom: 1.75rem;
+}
+
 .house {
   position: relative;
   width: min(14rem, 70%);
-  margin: 1.75rem auto 0.25rem;
+  margin: 0 auto;
   animation: floaty 4.5s ease-in-out infinite;
 }
 

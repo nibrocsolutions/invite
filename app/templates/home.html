@@ -8,15 +8,6 @@
   <div class="cta-row">
     <a class="btn btn-primary" href="/candy">Sign up to bring candy</a>
   </div>
-  <div class="house" aria-hidden="true">
-    <div class="roof"></div>
-    <div class="walls">
-      <div class="door"></div>
-      <div class="window left"></div>
-      <div class="window right"></div>
-    </div>
-    <div class="path"></div>
-  </div>
 </section>
 
 <section class="panel share-panel">
@@ -27,6 +18,18 @@
     <button type="button" class="btn btn-secondary" id="copy-btn" data-link="{{ candy_url }}">Copy link</button>
   </div>
   <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+</section>
+
+<section class="panel house-panel" aria-hidden="true">
+  <div class="house">
+    <div class="roof"></div>
+    <div class="walls">
+      <div class="door"></div>
+      <div class="window left"></div>
+      <div class="window right"></div>
+    </div>
+    <div class="path"></div>
+  </div>
 </section>
 {% endblock %}
 
