@@ -8,7 +8,7 @@ def test_home_shows_event(client):
     response = client.get("/")
     assert response.status_code == 200
     assert "Gingerbread House Decorating Party" in response.text
-    assert "December 13, 2026" in response.text
+    assert "Sunday, December 13, 2026" in response.text
     assert "1:30 PM" in response.text
     assert "6008 Sweet Gum Drive, Wilmington, NC 28509" in response.text
     assert "Copy link" in response.text
@@ -18,6 +18,7 @@ def test_candy_signup_flow(client):
     get_page = client.get("/candy")
     assert get_page.status_code == 200
     assert "Please tell us which candy you can contribute." in get_page.text
+    assert "Sunday, December 13, 2026 at 1:30 PM" in get_page.text
     assert "not all peppermint" not in get_page.text.lower()
     assert "Already being contributed" in get_page.text
     assert "Nothing yet" in get_page.text

@@ -2,7 +2,7 @@
 
 Mobile-friendly Python web app for event invites, RSVP follow-ups, and candy sign-up. Built for Docker on a Raspberry Pi.
 
-The first event is a **Gingerbread House Decorating Party on Saturday, December 13, 2026 at 1:30 PM** at **6008 Sweet Gum Drive, Wilmington, NC 28509**. Paper invites already went out; this app starts with a shareable candy sign-up link and a host dashboard of responses.
+The first event is a **Gingerbread House Decorating Party on Sunday, December 13, 2026 at 1:30 PM** at **6008 Sweet Gum Drive, Wilmington, NC 28509**. Paper invites already went out; this app starts with a shareable candy sign-up link and a host dashboard of responses.
 
 Invite listens on **port 8060**.
 
