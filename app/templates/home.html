@@ -37,13 +37,6 @@
           <stop offset="0%" stop-color="#fff4c2"/>
           <stop offset="100%" stop-color="#ffcf6b"/>
         </linearGradient>
-        <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="2.2" result="blur"/>
-          <feMerge>
-            <feMergeNode in="blur"/>
-            <feMergeNode in="SourceGraphic"/>
-          </feMerge>
-        </filter>
       </defs>
 
       <!-- Ground snow drift -->
@@ -90,7 +83,7 @@
             fill="none" stroke="#fff7ec" stroke-width="7" stroke-linecap="round"/>
 
       <!-- Star topper -->
-      <g class="star" filter="url(#softGlow)">
+      <g class="star">
         <polygon points="160,34 165,48 180,48 168,57 172,72 160,63 148,72 152,57 140,48 155,48"
                  fill="#e8a03a"/>
       </g>
@@ -120,12 +113,12 @@
 
       <!-- Windows -->
       <g class="window-pane">
-        <rect x="108" y="146" width="28" height="28" rx="4" fill="url(#windowGlow)" filter="url(#softGlow)"/>
+        <rect x="108" y="146" width="28" height="28" rx="4" fill="url(#windowGlow)"/>
         <path d="M122 146 V174 M108 160 H136" stroke="#a85a28" stroke-width="2.5"/>
         <rect x="108" y="146" width="28" height="28" rx="4" fill="none" stroke="#fff7ec" stroke-width="3"/>
       </g>
       <g class="window-pane">
-        <rect x="184" y="146" width="28" height="28" rx="4" fill="url(#windowGlow)" filter="url(#softGlow)"/>
+        <rect x="184" y="146" width="28" height="28" rx="4" fill="url(#windowGlow)"/>
         <path d="M198 146 V174 M184 160 H212" stroke="#a85a28" stroke-width="2.5"/>
         <rect x="184" y="146" width="28" height="28" rx="4" fill="none" stroke="#fff7ec" stroke-width="3"/>
       </g>
