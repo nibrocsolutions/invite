@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel thanks-panel">
+  <p class="eyebrow">Saved</p>
+  <h1 class="display display-sm">You're on the candy list</h1>
+  <p class="lede">Thanks for claiming a sweet for the {{ event_title }}. See you {{ event_date_label }}.</p>
+  <div class="cta-row">
+    <a class="btn btn-secondary" href="/">Back to the party</a>
+  </div>
+</section>
+{% endblock %}

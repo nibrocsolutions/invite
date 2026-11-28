@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel form-panel">
+  <p class="eyebrow">Hosts only</p>
+  <h1 class="display display-sm">Candy responses</h1>
+  <p class="lede">Sign in to see who is bringing what.</p>
+
+  {% if error %}
+  <div class="alert" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/admin/login" class="stack-form">
+    <label class="field">
+      <span>Host password</span>
+      <input type="password" name="password" required autocomplete="current-password" placeholder="••••••••">
+    </label>
+    <button type="submit" class="btn btn-primary btn-block">Open responses</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">You're invited</p>
+  <h1 class="display">{{ event_title }}</h1>
+  <p class="date-pill">{{ event_date_label }}</p>
+  <p class="lede">{{ event_tagline }}</p>
+  <div class="cta-row">
+    <a class="btn btn-primary" href="/candy">Sign up to bring candy</a>
+  </div>
+  <div class="house" aria-hidden="true">
+    <div class="roof"></div>
+    <div class="walls">
+      <div class="door"></div>
+      <div class="window left"></div>
+      <div class="window right"></div>
+    </div>
+    <div class="path"></div>
+  </div>
+</section>
+
+<section class="panel share-panel">
+  <h2>Share the candy sign-up</h2>
+  <p>Paper invites already went out. Copy this link for anyone who RSVP'd and wants to claim a candy.</p>
+  <div class="copy-row">
+    <input id="candy-link" class="copy-input" type="text" readonly value="{{ candy_url }}" aria-label="Candy sign-up link">
+    <button type="button" class="btn btn-secondary" id="copy-btn" data-link="{{ candy_url }}">Copy link</button>
+  </div>
+  <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/app.js" defer></script>
+{% endblock %}

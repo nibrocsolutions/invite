@@ -1,0 +1,60 @@
+def test_health(client):
+    response = client.get("/api/health")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ok"
+
+
+def test_home_shows_event(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "Gingerbread House Party" in response.text
+    assert "December 13, 2026" in response.text
+    assert "Copy link" in response.text
+
+
+def test_candy_signup_flow(client):
+    get_page = client.get("/candy")
+    assert get_page.status_code == 200
+    assert "What candy are you bringing" in get_page.text
+
+    submit = client.post(
+        "/candy",
+        data={"name": "Alex", "candy": "Peppermint bark"},
+        follow_redirects=False,
+    )
+    assert submit.status_code == 303
+    assert submit.headers["location"] == "/candy/thanks"
+
+    thanks = client.get("/candy/thanks")
+    assert thanks.status_code == 200
+    assert "You're on the candy list" in thanks.text
+
+
+def test_candy_validation(client):
+    response = client.post("/candy", data={"name": " ", "candy": "Gumdrops"})
+    assert response.status_code == 400
+    assert "add your name" in response.text.lower()
+
+
+def test_admin_requires_password_and_lists_signups(client):
+    locked = client.get("/admin")
+    assert locked.status_code == 200
+    assert "Host password" in locked.text
+
+    bad = client.post("/admin/login", data={"password": "wrong"})
+    assert bad.status_code == 401
+
+    login = client.post("/admin/login", data={"password": "test-admin"}, follow_redirects=False)
+    assert login.status_code == 303
+
+    client.post("/candy", data={"name": "Sam", "candy": "Gumdrops"})
+    client.post("/candy", data={"name": "Riley", "candy": "gumdrops"})
+    client.post("/candy", data={"name": "Jordan", "candy": "Candy canes"})
+
+    dashboard = client.get("/admin")
+    assert dashboard.status_code == 200
+    assert "3 people have signed up" in dashboard.text
+    assert "Gumdrops" in dashboard.text or "gumdrops" in dashboard.text
+    assert "Sam" in dashboard.text
+    assert "Riley" in dashboard.text
+    assert "Candy canes" in dashboard.text

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Gingerbread house">
+  <rect width="64" height="64" rx="14" fill="#3a1f14"/>
+  <path d="M10 30 L32 12 L54 30 Z" fill="#a85a28"/>
+  <rect x="16" y="30" width="32" height="24" rx="3" fill="#c47a3a"/>
+  <rect x="28" y="38" width="8" height="16" rx="2" fill="#5a3018"/>
+  <rect x="20" y="34" width="7" height="7" rx="1.5" fill="#ffe8c8"/>
+  <rect x="37" y="34" width="7" height="7" rx="1.5" fill="#ffe8c8"/>
+  <circle cx="32" cy="18" r="2.2" fill="#c23b3b"/>
+</svg>

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel form-panel">
+  <p class="eyebrow">Sweet contribution</p>
+  <h1 class="display display-sm">What candy are you bringing?</h1>
+  <p class="lede">{{ event_title }} is {{ event_date_label }}. Add your name and the candy you'll bring so the table stays full (and not all peppermint).</p>
+
+  {% if error %}
+  <div class="alert" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/candy" class="stack-form" novalidate>
+    <label class="field">
+      <span>Your name</span>
+      <input type="text" name="name" value="{{ name }}" maxlength="120" required autocomplete="name" placeholder="Jordan">
+    </label>
+    <label class="field">
+      <span>Candy you'll bring</span>
+      <input type="text" name="candy" value="{{ candy }}" maxlength="500" required placeholder="Gumdrops, candy canes, chocolate kisses…">
+    </label>
+    <button type="submit" class="btn btn-primary btn-block">Add my candy</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel admin-panel">
+  <div class="admin-head">
+    <div>
+      <p class="eyebrow">Host dashboard</p>
+      <h1 class="display display-sm">Candy responses</h1>
+      <p class="lede">{{ total }} {% if total == 1 %}person has{% else %}people have{% endif %} signed up for the {{ event_title }}.</p>
+    </div>
+    <form method="post" action="/admin/logout">
+      <button type="submit" class="btn btn-ghost">Sign out</button>
+    </form>
+  </div>
+
+  <div class="copy-row compact">
+    <input id="candy-link" class="copy-input" type="text" readonly value="{{ candy_url }}" aria-label="Candy sign-up link">
+    <button type="button" class="btn btn-secondary" id="copy-btn" data-link="{{ candy_url }}">Copy link</button>
+  </div>
+  <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+
+  <h2 class="section-title">What's being brought</h2>
+  {% if summary %}
+  <ul class="summary-list">
+    {% for row in summary %}
+    <li>
+      <div class="summary-main">
+        <strong>{{ row.candy }}</strong>
+        <span class="count">{{ row.count }}</span>
+      </div>
+      <p class="people">{{ row.people | join(", ") }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">No candy yet. Share the sign-up link and the gumdrops will roll in.</p>
+  {% endif %}
+
+  <h2 class="section-title">Everyone who responded</h2>
+  {% if signups %}
+  <ul class="response-list">
+    {% for signup in signups %}
+    <li>
+      <strong>{{ signup.name }}</strong>
+      <span>{{ signup.candy }}</span>
+      <time datetime="{{ signup.created_at.isoformat() }}">{{ signup.created_at.strftime("%b %d, %Y · %I:%M %p") }} UTC</time>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">Waiting on the first response.</p>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/app.js" defer></script>
+{% endblock %}
