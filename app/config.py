@@ -9,7 +9,7 @@ class Settings(BaseSettings):
 
     app_name: str = "Invite"
     data_dir: Path = Path("./data")
-    port: int = 8095
+    port: int = 8060
     tz: str = "America/New_York"
     secret_key: str = "dev-secret-change-me"
     admin_password: str = "changeme"

@@ -4,12 +4,12 @@ services:
     image: invite:latest
     container_name: invite
     ports:
-      - "8095:8095"
+      - "8060:8060"
     volumes:
       - invite-data:/data
     environment:
       DATA_DIR: /data
-      PORT: "8095"
+      PORT: "8060"
       TZ: America/New_York
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-changeme}
       SECRET_KEY: ${SECRET_KEY:-change-me-in-production}

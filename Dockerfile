@@ -4,7 +4,7 @@ FROM python:3.12-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     DATA_DIR=/data \
-    PORT=8095 \
+    PORT=8060 \
     TZ=America/New_York \
     ADMIN_PASSWORD=changeme \
     SECRET_KEY=change-me-in-production
@@ -27,7 +27,7 @@ RUN mkdir -p /data \
 USER appuser
 
 VOLUME ["/data"]
-EXPOSE 8095
+EXPOSE 8060
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
   CMD curl -fsS "http://127.0.0.1:${PORT}/api/health" || exit 1

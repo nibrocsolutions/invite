@@ -4,6 +4,13 @@ Mobile-friendly Python web app for event invites, RSVP follow-ups, and candy sig
 
 The first event is a **Gingerbread House Party on Saturday, December 13, 2026**. Paper invites already went out; this app starts with a shareable candy sign-up link and a host dashboard of responses.
 
+## Clone
+
+```bash
+git clone https://github.com/nibrocsolutions/invite.git
+cd invite
+```
+
 ## Features
 
 - Festive party home page with a one-tap **Copy link** for the candy sign-up
@@ -19,10 +26,10 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
 cp .env.example .env
-uvicorn app.main:app --host 0.0.0.0 --port 8095 --reload
+uvicorn app.main:app --host 0.0.0.0 --port 8060 --reload
 ```
 
-Open http://127.0.0.1:8095
+Open http://127.0.0.1:8060
 
 Default host password: `changeme` (set `ADMIN_PASSWORD` in `.env`).
 
@@ -34,7 +41,7 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-App listens on port **8095**.
+App listens on port **8060**.
 
 Useful env vars:
 
@@ -42,9 +49,9 @@ Useful env vars:
 | --- | --- |
 | `ADMIN_PASSWORD` | Host dashboard password |
 | `SECRET_KEY` | Session cookie signing secret |
-| `PUBLIC_BASE_URL` | Public URL used when copying the candy link (e.g. `http://pi.local:8095`) |
+| `PUBLIC_BASE_URL` | Public URL used when copying the candy link (e.g. `http://pi.local:8060`) |
 | `DATA_DIR` | SQLite directory (default `/data` in Docker) |
-| `PORT` | HTTP port (default `8095`) |
+| `PORT` | HTTP port (default `8060`) |
 
 ## Pages
 
