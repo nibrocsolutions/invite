@@ -15,7 +15,10 @@ def test_home_shows_event(client):
 def test_candy_signup_flow(client):
     get_page = client.get("/candy")
     assert get_page.status_code == 200
-    assert "What candy are you bringing" in get_page.text
+    assert "Please tell us which candy you can contribute." in get_page.text
+    assert "not all peppermint" not in get_page.text.lower()
+    assert "Already being contributed" in get_page.text
+    assert "Nothing yet" in get_page.text
 
     submit = client.post(
         "/candy",
@@ -28,6 +31,11 @@ def test_candy_signup_flow(client):
     thanks = client.get("/candy/thanks")
     assert thanks.status_code == 200
     assert "You're on the candy list" in thanks.text
+
+    listed = client.get("/candy")
+    assert "Peppermint bark" in listed.text
+    assert "Alex" in listed.text
+    assert "Nothing yet" not in listed.text
 
 
 def test_candy_validation(client):

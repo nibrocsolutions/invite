@@ -40,6 +40,30 @@ def _require_admin(request: Request) -> bool:
     return bool(request.session.get("admin"))
 
 
+def _list_contributions(db: Session) -> list[CandySignup]:
+    return list(
+        db.scalars(select(CandySignup).order_by(CandySignup.created_at.asc())).all()
+    )
+
+
+def _candy_page_context(
+    request: Request,
+    db: Session,
+    *,
+    error: str | None = None,
+    name: str = "",
+    candy: str = "",
+) -> dict:
+    return {
+        **_event_context(request),
+        "title": "Candy Sign-Up",
+        "error": error,
+        "name": name,
+        "candy": candy,
+        "contributions": _list_contributions(db),
+    }
+
+
 @router.get("/", response_class=HTMLResponse)
 def home(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(
@@ -53,17 +77,11 @@ def home(request: Request) -> HTMLResponse:
 
 
 @router.get("/candy", response_class=HTMLResponse)
-def candy_form(request: Request) -> HTMLResponse:
+def candy_form(request: Request, db: Session = Depends(get_db)) -> HTMLResponse:
     return templates.TemplateResponse(
         request,
         "candy.html",
-        {
-            **_event_context(request),
-            "title": "Candy Sign-Up",
-            "error": None,
-            "name": "",
-            "candy": "",
-        },
+        _candy_page_context(request, db),
     )
 
 
@@ -91,13 +109,13 @@ def candy_submit(
         return templates.TemplateResponse(
             request,
             "candy.html",
-            {
-                **_event_context(request),
-                "title": "Candy Sign-Up",
-                "error": error,
-                "name": cleaned_name,
-                "candy": cleaned_candy,
-            },
+            _candy_page_context(
+                request,
+                db,
+                error=error,
+                name=cleaned_name,
+                candy=cleaned_candy,
+            ),
             status_code=400,
         )
 

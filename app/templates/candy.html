@@ -2,8 +2,8 @@
 {% block content %}
 <section class="panel form-panel">
   <p class="eyebrow">Sweet contribution</p>
-  <h1 class="display display-sm">What candy are you bringing?</h1>
-  <p class="lede">{{ event_title }} is {{ event_date_label }}. Add your name and the candy you'll bring so the table stays full (and not all peppermint).</p>
+  <h1 class="display display-sm">Please tell us which candy you can contribute.</h1>
+  <p class="lede">{{ event_title }} is {{ event_date_label }}. Add your name and the candy you'll bring so the table stays full.</p>
 
   {% if error %}
   <div class="alert" role="alert">{{ error }}</div>
@@ -20,5 +20,21 @@
     </label>
     <button type="submit" class="btn btn-primary btn-block">Add my candy</button>
   </form>
+</section>
+
+<section class="panel contributions-panel">
+  <h2 class="section-title">Already being contributed</h2>
+  {% if contributions %}
+  <ul class="response-list">
+    {% for item in contributions %}
+    <li>
+      <strong>{{ item.candy }}</strong>
+      <span>{{ item.name }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">Nothing yet — be the first to add a candy.</p>
+  {% endif %}
 </section>
 {% endblock %}
