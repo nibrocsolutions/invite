@@ -16,10 +16,10 @@ class Settings(BaseSettings):
     public_base_url: str | None = None
 
     # Seeded event for the first ship
-    event_title: str = "Gingerbread House Party"
+    event_title: str = "Gingerbread House Decorating Party"
     event_date_label: str = "Saturday, December 13, 2026"
     event_tagline: str = (
-        "Frosted roofs, gumdrop trails, and a table full of candy. "
+        "Frosted roofs, gumdrop trails, and a table full of candy for decorating. "
         "Paper invites already went out — this is the candy sign-up."
     )
 

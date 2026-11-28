@@ -21,14 +21,152 @@
 </section>
 
 <section class="panel house-panel" aria-hidden="true">
-  <div class="house">
-    <div class="roof"></div>
-    <div class="walls">
-      <div class="door"></div>
-      <div class="window left"></div>
-      <div class="window right"></div>
-    </div>
-    <div class="path"></div>
+  <div class="house-scene">
+    <svg class="house-art" viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg" role="img">
+      <defs>
+        <linearGradient id="cookieWall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#d0894a"/>
+          <stop offset="100%" stop-color="#a85a28"/>
+        </linearGradient>
+        <linearGradient id="roofCookie" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#b8642c"/>
+          <stop offset="100%" stop-color="#8a441c"/>
+        </linearGradient>
+        <linearGradient id="windowGlow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fff4c2"/>
+          <stop offset="100%" stop-color="#ffcf6b"/>
+        </linearGradient>
+        <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="2.2" result="blur"/>
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      </defs>
+
+      <!-- Ground snow drift -->
+      <ellipse cx="160" cy="236" rx="118" ry="16" fill="#fff7ec" opacity="0.55"/>
+      <path d="M42 232 C78 218, 118 226, 160 228 C210 230, 250 218, 278 232 L278 242 L42 242 Z" fill="#fff7ec" opacity="0.72"/>
+
+      <!-- Tiny evergreen left -->
+      <g class="tree tree-left">
+        <rect x="48" y="188" width="8" height="28" rx="2" fill="#5a3018"/>
+        <polygon points="52,128 28,188 76,188" fill="#2f7a5a"/>
+        <polygon points="52,146 34,192 70,192" fill="#3a916b"/>
+        <polygon points="52,160 38,198 66,198" fill="#2f7a5a"/>
+        <circle cx="44" cy="168" r="3.2" fill="#c23b3b"/>
+        <circle cx="60" cy="176" r="3" fill="#e8a03a"/>
+        <circle cx="50" cy="184" r="2.6" fill="#fff7ec"/>
+      </g>
+
+      <!-- Tiny evergreen right -->
+      <g class="tree tree-right">
+        <rect x="264" y="188" width="8" height="28" rx="2" fill="#5a3018"/>
+        <polygon points="268,132 244,188 292,188" fill="#2f7a5a"/>
+        <polygon points="268,150 250,192 286,192" fill="#3a916b"/>
+        <polygon points="268,164 254,198 282,198" fill="#2f7a5a"/>
+        <circle cx="260" cy="170" r="3.2" fill="#c23b3b"/>
+        <circle cx="276" cy="178" r="3" fill="#e8a03a"/>
+        <circle cx="268" cy="186" r="2.6" fill="#fff7ec"/>
+      </g>
+
+      <!-- Chimney -->
+      <rect x="198" y="78" width="28" height="42" rx="3" fill="#a85a28"/>
+      <rect x="194" y="72" width="36" height="10" rx="3" fill="#fff7ec"/>
+      <path d="M198 78 C204 70, 216 70, 222 78" fill="#fff7ec" opacity="0.9"/>
+      <g class="smoke">
+        <circle cx="208" cy="58" r="5" fill="#fff7ec" opacity="0.35"/>
+        <circle cx="216" cy="46" r="6.5" fill="#fff7ec" opacity="0.28"/>
+        <circle cx="210" cy="34" r="5" fill="#fff7ec" opacity="0.2"/>
+      </g>
+
+      <!-- Roof -->
+      <polygon points="160,58 74,122 246,122" fill="url(#roofCookie)"/>
+      <!-- Icing snow cap on roof -->
+      <path d="M160 58 L86 116 L100 116 C124 92, 196 92, 220 116 L234 116 Z" fill="#fff7ec"/>
+      <path d="M100 116 Q116 128 132 116 Q148 128 164 116 Q180 128 196 116 Q212 128 220 116"
+            fill="none" stroke="#fff7ec" stroke-width="7" stroke-linecap="round"/>
+
+      <!-- Star topper -->
+      <g class="star" filter="url(#softGlow)">
+        <polygon points="160,34 165,48 180,48 168,57 172,72 160,63 148,72 152,57 140,48 155,48"
+                 fill="#e8a03a"/>
+      </g>
+
+      <!-- Walls -->
+      <rect x="92" y="122" width="136" height="98" rx="6" fill="url(#cookieWall)"/>
+      <!-- White icing trim -->
+      <rect x="92" y="122" width="136" height="8" fill="#fff7ec"/>
+      <rect x="92" y="212" width="136" height="8" rx="2" fill="#fff7ec"/>
+      <!-- Candy cane posts -->
+      <rect x="96" y="130" width="7" height="82" rx="3.5" fill="#fff7ec"/>
+      <rect x="96" y="130" width="7" height="82" rx="3.5" fill="#c23b3b"
+            style="mask: url(#stripeMaskL)"/>
+      <path d="M99.5 130 V212" stroke="#c23b3b" stroke-width="7" stroke-dasharray="8 7" stroke-linecap="round"/>
+      <path d="M220.5 130 V212" stroke="#fff7ec" stroke-width="7" stroke-linecap="round"/>
+      <path d="M220.5 130 V212" stroke="#c23b3b" stroke-width="7" stroke-dasharray="8 7" stroke-linecap="round"/>
+
+      <!-- Gumdrop lights -->
+      <g class="lights">
+        <circle cx="112" cy="126" r="4.5" fill="#c23b3b"/>
+        <circle cx="132" cy="126" r="4.5" fill="#2f7a5a"/>
+        <circle cx="152" cy="126" r="4.5" fill="#e8a03a"/>
+        <circle cx="172" cy="126" r="4.5" fill="#c23b3b"/>
+        <circle cx="192" cy="126" r="4.5" fill="#2f7a5a"/>
+        <circle cx="212" cy="126" r="4.5" fill="#e8a03a"/>
+      </g>
+
+      <!-- Windows -->
+      <g class="window-pane">
+        <rect x="108" y="146" width="28" height="28" rx="4" fill="url(#windowGlow)" filter="url(#softGlow)"/>
+        <path d="M122 146 V174 M108 160 H136" stroke="#a85a28" stroke-width="2.5"/>
+        <rect x="108" y="146" width="28" height="28" rx="4" fill="none" stroke="#fff7ec" stroke-width="3"/>
+      </g>
+      <g class="window-pane">
+        <rect x="184" y="146" width="28" height="28" rx="4" fill="url(#windowGlow)" filter="url(#softGlow)"/>
+        <path d="M198 146 V174 M184 160 H212" stroke="#a85a28" stroke-width="2.5"/>
+        <rect x="184" y="146" width="28" height="28" rx="4" fill="none" stroke="#fff7ec" stroke-width="3"/>
+      </g>
+
+      <!-- Wreath on door area -->
+      <rect x="144" y="168" width="32" height="50" rx="14" fill="#5a3018"/>
+      <rect x="144" y="168" width="32" height="50" rx="14" fill="none" stroke="#fff7ec" stroke-width="3"/>
+      <circle cx="168" cy="194" r="2.4" fill="#e8a03a"/>
+      <g class="wreath">
+        <circle cx="160" cy="182" r="11" fill="none" stroke="#2f7a5a" stroke-width="6"/>
+        <circle cx="152" cy="176" r="2.2" fill="#c23b3b"/>
+        <circle cx="168" cy="176" r="2.2" fill="#c23b3b"/>
+        <circle cx="160" cy="190" r="2.2" fill="#e8a03a"/>
+        <circle cx="150" cy="186" r="2" fill="#fff7ec"/>
+        <circle cx="170" cy="186" r="2" fill="#fff7ec"/>
+      </g>
+
+      <!-- Candy canes leaning -->
+      <g class="candy-cane left-cane">
+        <path d="M78 210 C78 186, 92 178, 104 186" fill="none" stroke="#fff7ec" stroke-width="7" stroke-linecap="round"/>
+        <path d="M78 210 C78 186, 92 178, 104 186" fill="none" stroke="#c23b3b" stroke-width="7"
+              stroke-linecap="round" stroke-dasharray="6 6"/>
+      </g>
+      <g class="candy-cane right-cane">
+        <path d="M242 210 C242 186, 228 178, 216 186" fill="none" stroke="#fff7ec" stroke-width="7" stroke-linecap="round"/>
+        <path d="M242 210 C242 186, 228 178, 216 186" fill="none" stroke="#c23b3b" stroke-width="7"
+              stroke-linecap="round" stroke-dasharray="6 6"/>
+      </g>
+
+      <!-- Peppermint path -->
+      <g class="path-mints">
+        <circle cx="136" cy="236" r="7" fill="#fff7ec"/>
+        <circle cx="136" cy="236" r="7" fill="none" stroke="#c23b3b" stroke-width="2.5"/>
+        <path d="M136 229 V243 M129 236 H143" stroke="#c23b3b" stroke-width="2"/>
+        <circle cx="160" cy="238" r="7" fill="#fff7ec"/>
+        <circle cx="160" cy="238" r="7" fill="none" stroke="#c23b3b" stroke-width="2.5"/>
+        <path d="M160 231 V245 M153 238 H167" stroke="#c23b3b" stroke-width="2"/>
+        <circle cx="184" cy="236" r="7" fill="#fff7ec"/>
+        <circle cx="184" cy="236" r="7" fill="none" stroke="#c23b3b" stroke-width="2.5"/>
+        <path d="M184 229 V243 M177 236 H191" stroke="#c23b3b" stroke-width="2"/>
+      </g>
+    </svg>
   </div>
 </section>
 {% endblock %}

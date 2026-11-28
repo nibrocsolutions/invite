@@ -7,7 +7,7 @@ def test_health(client):
 def test_home_shows_event(client):
     response = client.get("/")
     assert response.status_code == 200
-    assert "Gingerbread House Party" in response.text
+    assert "Gingerbread House Decorating Party" in response.text
     assert "December 13, 2026" in response.text
     assert "Copy link" in response.text
 
