@@ -4,7 +4,7 @@ Mobile-friendly Python web app for event invites, RSVP follow-ups, and candy sig
 
 The first event is a **Gingerbread House Decorating Party on Sunday, December 13, 2026 at 1:30 PM** at **6008 Sweet Gum Drive, Wilmington, NC 28509**. Paper invites already went out; this app starts with a shareable candy sign-up link and a host dashboard of responses.
 
-Invite listens on **port 8060**.
+Invite listens on **port 8060**. The public URL is **https://invite.nibrocsolutions.com** (AWS pointing at this app). Set `PUBLIC_BASE_URL` so the candy **Copy link** uses that address.
 
 ## Quick start (Raspberry Pi or any Docker host)
 
@@ -15,11 +15,14 @@ git clone https://github.com/nibrocsolutions/invite.git
 ```bash
 cd invite
 cp .env.example .env
-# edit ADMIN_PASSWORD, SECRET_KEY, and optionally PUBLIC_BASE_URL
+# edit ADMIN_PASSWORD and SECRET_KEY
+# PUBLIC_BASE_URL defaults to https://invite.nibrocsolutions.com
 docker compose up -d --build
 ```
 
-On the phone, join the same Wi-Fi as the Pi and open `http://<pi-ip>:8060`.
+Point your AWS / reverse-proxy host `invite.nibrocsolutions.com` at this container on port **8060**.
+
+On the phone you can open https://invite.nibrocsolutions.com, or on the local Wi-Fi `http://<pi-ip>:8060`.
 
 ### Useful commands
 
@@ -59,7 +62,7 @@ Default host password: `changeme` (set `ADMIN_PASSWORD` in `.env`).
 | --- | --- |
 | `ADMIN_PASSWORD` | Host dashboard password |
 | `SECRET_KEY` | Session cookie signing secret |
-| `PUBLIC_BASE_URL` | Public URL used when copying the candy link (e.g. `http://pi.local:8060`) |
+| `PUBLIC_BASE_URL` | Public URL used when copying the candy link (default `https://invite.nibrocsolutions.com`) |
 | `DATA_DIR` | SQLite directory (default `/data` in Docker) |
 | `PORT` | HTTP port (default `8060`) |
 

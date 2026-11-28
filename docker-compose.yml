@@ -13,7 +13,7 @@ services:
       TZ: America/New_York
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-changeme}
       SECRET_KEY: ${SECRET_KEY:-change-me-in-production}
-      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://invite.nibrocsolutions.com}
     restart: unless-stopped
 
 volumes:

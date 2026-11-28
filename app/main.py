@@ -35,12 +35,13 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title=settings.app_name, lifespan=lifespan)
+_public = (settings.public_base_url or "").lower()
 app.add_middleware(
     SessionMiddleware,
     secret_key=settings.secret_key,
     session_cookie="invite_session",
     same_site="lax",
-    https_only=False,
+    https_only=_public.startswith("https://"),
 )
 app.mount("/static", FreshStaticFiles(directory=STATIC_DIR), name="static")
 app.include_router(router)
