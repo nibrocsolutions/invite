@@ -1,1 +1,1 @@
-"""Invite — festive event invites and candy sign-up for Raspberry Pi."""
+"""Invite — event setup, guest lists, RSVPs, and free invite sharing."""

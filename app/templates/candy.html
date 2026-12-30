@@ -1,29 +1,29 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="panel form-panel">
-  <p class="eyebrow">Sweet contribution</p>
-  <h1 class="display display-sm">Please tell us which candy you can contribute.</h1>
-  <p class="lede">{{ event_title }} is {{ event_date_label }} at {{ event_time_label }}. Add your name and the candy you'll bring so the table stays full.</p>
+  <p class="eyebrow">{{ event.signup_title or "Bring something" }}</p>
+  <h1 class="display display-sm">{{ event_title }}</h1>
+  <p class="lede">{{ event.signup_prompt or "Please tell us what you can bring." }} {{ event_date_label }} at {{ event_time_label }}.</p>
 
   {% if error %}
   <div class="alert" role="alert">{{ error }}</div>
   {% endif %}
 
-  <form method="post" action="/candy" class="stack-form" novalidate>
+  <form method="post" action="{{ form_action }}" class="stack-form" novalidate>
     <label class="field">
       <span>Your name</span>
       <input type="text" name="name" value="{{ name }}" maxlength="120" required autocomplete="name">
     </label>
     <label class="field">
-      <span>Candy you'll bring</span>
+      <span>{{ event.signup_item_label or "What you'll bring" }}</span>
       <input type="text" name="candy" value="{{ candy }}" maxlength="500" required>
     </label>
-    <button type="submit" class="btn btn-primary btn-block">Add my candy</button>
+    <button type="submit" class="btn btn-primary btn-block">Add to the list</button>
   </form>
 </section>
 
 <section class="panel contributions-panel">
-  <h2 class="section-title">Already being contributed</h2>
+  <h2 class="section-title">Already on the list</h2>
   {% if contributions %}
   <ul class="response-list">
     {% for item in contributions %}
@@ -34,7 +34,10 @@
     {% endfor %}
   </ul>
   {% else %}
-  <p class="empty">Nothing yet — be the first to add a candy.</p>
+  <p class="empty">Nothing yet — be the first to add something.</p>
   {% endif %}
+  <div class="cta-row">
+    <a class="btn btn-ghost" href="/e/{{ event.slug }}">Back to the event</a>
+  </div>
 </section>
 {% endblock %}

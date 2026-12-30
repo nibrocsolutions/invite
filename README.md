@@ -1,10 +1,10 @@
 # Invite
 
-Mobile-friendly Python web app for event invites, RSVP follow-ups, and candy sign-up. Built for Docker on a Raspberry Pi.
+Mobile-friendly Python web app for setting up events, inviting a guest list, and tracking RSVPs. Built for Docker on a Raspberry Pi.
 
-The first event is a **Gingerbread House Decorating Party on Sunday, December 13, 2026 at 1:30 PM** at **6008 Sweet Gum Drive, Wilmington, NC 28509**. Paper invites already went out; this app starts with a shareable candy sign-up link and a host dashboard of responses.
+The first event is the **Gingerbread House Decorating Party on Sunday, December 13, 2026 at 1:30 PM** at **6008 Sweet Gum Drive, Wilmington, NC 28509**. That party stays in the app, including its candy sign-up. New events are created from the host dashboard.
 
-Invite listens on **port 8060**. The public URL is **https://invite.nibrocsolutions.com** (AWS pointing at this app). Set `PUBLIC_BASE_URL` so the candy **Copy link** uses that address.
+Invite listens on **port 8060**. The public URL is **https://invite.nibrocsolutions.com** (AWS pointing at this app). Set `PUBLIC_BASE_URL` so copied invite links use that address.
 
 ## Quick start (Raspberry Pi or any Docker host)
 
@@ -32,15 +32,22 @@ git pull && docker compose up -d --build
 docker compose down
 ```
 
-`docker compose down` keeps the `invite-data` volume. Add `-v` only when you mean to erase candy sign-ups.
+`docker compose down` keeps the `invite-data` volume. Add `-v` only when you mean to erase events, guest lists, RSVPs, and sign-ups.
 
 ## Features
 
-- Festive party home page with a one-tap **Copy link** for the candy sign-up
-- Guest page to enter a name and the candy they will bring
-- Password-protected host page with response list and candy summary
+- Host dashboard to create and edit events
+- Guest list with name, optional phone, and optional email
+- Personal RSVP link for each guest
+- Responses tracked as yes, no, maybe, or no response
+- Headcount from yes and maybe replies, including party size
+- Free contact options: copy the invite, or open the phone's text, email, or WhatsApp app
+- Reminder text for guests who have not replied
+- Optional bring-something list, used for the candy sign-up on the first party
 - SQLite data stored in a Docker volume
 - Multi-arch image (amd64 + arm64) for Pi and desktop
+
+Invites are not sent by a paid SMS or email service. The host copies a message or opens their own messaging app with the invite already filled in.
 
 ## Quick start (local)
 
@@ -62,7 +69,7 @@ Default host password: `changeme` (set `ADMIN_PASSWORD` in `.env`).
 | --- | --- |
 | `ADMIN_PASSWORD` | Host dashboard password |
 | `SECRET_KEY` | Session cookie signing secret |
-| `PUBLIC_BASE_URL` | Public URL used when copying the candy link (default `https://invite.nibrocsolutions.com`) |
+| `PUBLIC_BASE_URL` | Public URL used in copied invite links (default `https://invite.nibrocsolutions.com`) |
 | `DATA_DIR` | SQLite directory (default `/data` in Docker) |
 | `PORT` | HTTP port (default `8060`) |
 
@@ -70,9 +77,12 @@ Default host password: `changeme` (set `ADMIN_PASSWORD` in `.env`).
 
 | Path | Who | What |
 | --- | --- | --- |
-| `/` | Everyone | Party home + copy candy link |
-| `/candy` | Guests | Name + candy form |
-| `/admin` | Host | Responses and candy summary |
+| `/` | Everyone | Event list |
+| `/e/<event>` | Guests | Event details and open RSVP |
+| `/i/<token>` | Invited guest | Personal invite and RSVP |
+| `/e/<event>/bring` | Guests | Optional bring-something list |
+| `/candy` | Guests | Shortcut to the first party's candy list |
+| `/admin` | Host | Events, guest lists, and RSVP totals |
 | `/api/health` | Ops | Health check |
 
 ## Tests

@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+{% block body_class %}wide-shell{% endblock %}
+{% block content %}
+<section class="panel admin-panel">
+  <div class="admin-head">
+    <div>
+      <p class="eyebrow">Host dashboard</p>
+      <h1 class="display display-sm">{{ event.title }}</h1>
+      <p class="lede">{{ event_when }}{% if event.location %} · {{ event.location }}{% endif %}</p>
+    </div>
+    <div class="head-actions">
+      <a class="btn btn-ghost" href="/admin">All events</a>
+      <a class="btn btn-secondary" href="/admin/events/{{ event.id }}/edit">Edit event</a>
+      <a class="btn btn-ghost" href="/e/{{ event.slug }}">View event page</a>
+    </div>
+  </div>
+
+
+  <div class="stat-grid" aria-label="RSVP totals">
+    <a class="stat {% if not status_filter %}is-active{% endif %}" href="/admin/events/{{ event.id }}">
+      <strong>{{ summary.invited }}</strong>
+      <span>Invited</span>
+    </a>
+    <a class="stat stat-yes {% if status_filter == 'yes' %}is-active{% endif %}" href="/admin/events/{{ event.id }}?status=yes">
+      <strong>{{ summary.yes }}</strong>
+      <span>Yes</span>
+    </a>
+    <a class="stat stat-maybe {% if status_filter == 'maybe' %}is-active{% endif %}" href="/admin/events/{{ event.id }}?status=maybe">
+      <strong>{{ summary.maybe }}</strong>
+      <span>Maybe</span>
+    </a>
+    <a class="stat stat-no {% if status_filter == 'no' %}is-active{% endif %}" href="/admin/events/{{ event.id }}?status=no">
+      <strong>{{ summary.no }}</strong>
+      <span>No</span>
+    </a>
+    <a class="stat stat-pending {% if status_filter == 'pending' %}is-active{% endif %}" href="/admin/events/{{ event.id }}?status=pending">
+      <strong>{{ summary.pending }}</strong>
+      <span>No response</span>
+    </a>
+  </div>
+  <p class="headcount">Expected headcount from yes and maybe replies: <strong>{{ summary.headcount }}</strong></p>
+
+  <h2 class="section-title">Share without a paid service</h2>
+  <p class="lede">Copy a link or open your own text, email, or WhatsApp app. Nothing is sent from this server, so there is no messaging bill.</p>
+  <div class="copy-row">
+    <input class="copy-input" type="text" readonly value="{{ event_url }}" aria-label="Public event link">
+    <button type="button" class="btn btn-secondary copy-btn" data-link="{{ event_url }}" data-status="event-copy-status">Copy event link</button>
+  </div>
+  <p class="copy-status" id="event-copy-status" role="status" aria-live="polite"></p>
+  {% if pending_messages %}
+  <div class="cta-row">
+    <button type="button" class="btn btn-secondary copy-btn" data-link="{{ pending_messages }}" data-status="pending-copy-status" data-copied="Reminder messages copied.">Copy reminders for no response</button>
+  </div>
+  <p class="copy-status" id="pending-copy-status" role="status" aria-live="polite"></p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2 class="section-title tight">Add guests</h2>
+  {% if error %}
+  <div class="alert" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/admin/events/{{ event.id }}/guests" class="stack-form">
+    <label class="field">
+      <span>Name</span>
+      <input type="text" name="name" value="{{ guest_name }}" maxlength="120" required>
+    </label>
+    <div class="field-row">
+      <label class="field">
+        <span>Phone <em>(optional)</em></span>
+        <input type="tel" name="phone" value="{{ guest_phone }}" maxlength="40" autocomplete="tel">
+      </label>
+      <label class="field">
+        <span>Email <em>(optional)</em></span>
+        <input type="email" name="email" value="{{ guest_email }}" maxlength="160" autocomplete="email">
+      </label>
+    </div>
+    <button type="submit" class="btn btn-primary">Add guest</button>
+  </form>
+
+  <form method="post" action="/admin/events/{{ event.id }}/guests/bulk" class="stack-form">
+    <label class="field">
+      <span>Or paste a list, one guest per line</span>
+      <textarea name="guest_lines" rows="5" placeholder="Alex Rivera&#10;Jamie Cole, 9105550100&#10;Riley Chen &lt;riley@example.com&gt;&#10;Sam Patel, 9105550199, sam@example.com">{{ bulk_text }}</textarea>
+    </label>
+    <p class="hint">Phone and email are optional. A 10-digit US number is enough for text and WhatsApp links.</p>
+    <button type="submit" class="btn btn-secondary">Add these guests</button>
+  </form>
+</section>
+
+<section class="panel" id="guest-list">
+  <h2 class="section-title tight">Guest list</h2>
+  {% if notice %}
+  <div class="notice" role="status">{{ notice }}</div>
+  {% endif %}
+  {% if status_filter %}
+  <p class="lede">Showing {{ guests | length }} with status “{% if status_filter == 'pending' %}no response{% else %}{{ status_filter }}{% endif %}”. <a href="/admin/events/{{ event.id }}">Show everyone</a></p>
+  {% endif %}
+
+  {% if guests %}
+  <ul class="guest-list">
+    {% for row in guests %}
+    {% set guest = row.guest %}
+    <li class="guest-card" id="guest-{{ guest.id }}">
+      {% if saved_guest_id == guest.id %}
+      <div class="notice guest-saved" role="status">Saved.</div>
+      {% endif %}
+      <div class="guest-top">
+        <div>
+          <strong>{{ guest.name }}</strong>
+          <span class="badge badge-{{ guest.rsvp_status }}">{{ row.status_label }}</span>
+          {% if guest.rsvp_status in ["yes", "maybe"] %}
+          <span class="party-size">Party of {{ guest.party_size }}</span>
+          {% endif %}
+        </div>
+        <form
+          method="post"
+          action="/admin/events/{{ event.id }}/guests/{{ guest.id }}/delete"
+          onsubmit="return confirm('Remove {{ guest.name }} from this guest list?');"
+        >
+          <button type="submit" class="btn-icon-danger" aria-label="Remove {{ guest.name }}" title="Remove guest">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2zm1 6h2v9h-2V9zm4 0h2v9h-2V9zM7 9h2v9H7V9zm-1 12h12a1 1 0 0 0 1-1V8H5v12a1 1 0 0 0 1 1z"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <p class="guest-meta">
+        {% if guest.phone %}{{ guest.phone }}{% endif %}
+        {% if guest.phone and guest.email %} · {% endif %}
+        {% if guest.email %}{{ guest.email }}{% endif %}
+        {% if not guest.phone and not guest.email %}No phone or email yet — copy the personal link and send it however you like.{% endif %}
+        {% if guest.contacted_at %} · Last contacted{% endif %}
+      </p>
+      {% if guest.note %}<p class="guest-note">“{{ guest.note }}”</p>{% endif %}
+
+      <div class="contact-row">
+        <button
+          type="button"
+          class="btn btn-secondary copy-btn"
+          data-link="{{ row.message }}"
+          data-status="guest-status-{{ guest.id }}"
+          data-copied="Invite message copied."
+          data-contacted="/admin/events/{{ event.id }}/guests/{{ guest.id }}/contacted"
+        >Copy invite</button>
+        {% if row.sms_href %}
+        <a class="btn btn-ghost contact-link" href="{{ row.sms_href }}" data-contacted="/admin/events/{{ event.id }}/guests/{{ guest.id }}/contacted">Text</a>
+        {% endif %}
+        {% if row.mailto_href %}
+        <a class="btn btn-ghost contact-link" href="{{ row.mailto_href }}" data-contacted="/admin/events/{{ event.id }}/guests/{{ guest.id }}/contacted">Email</a>
+        {% endif %}
+        {% if row.whatsapp_href %}
+        <a class="btn btn-ghost contact-link" href="{{ row.whatsapp_href }}" target="_blank" rel="noopener" data-contacted="/admin/events/{{ event.id }}/guests/{{ guest.id }}/contacted">WhatsApp</a>
+        {% endif %}
+        <button
+          type="button"
+          class="btn btn-ghost copy-btn"
+          data-link="{{ row.invite_url }}"
+          data-status="guest-status-{{ guest.id }}"
+          data-copied="Personal RSVP link copied."
+        >Copy link</button>
+      </div>
+      <p class="copy-status" id="guest-status-{{ guest.id }}" role="status" aria-live="polite"></p>
+
+      <details class="guest-edit">
+        <summary>Update guest or record a reply</summary>
+        <form method="post" action="/admin/events/{{ event.id }}/guests/{{ guest.id }}" class="stack-form">
+          <label class="field">
+            <span>Name</span>
+            <input type="text" name="name" value="{{ guest.name }}" maxlength="120" required>
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>Phone</span>
+              <input type="tel" name="phone" value="{{ guest.phone }}" maxlength="40">
+            </label>
+            <label class="field">
+              <span>Email</span>
+              <input type="email" name="email" value="{{ guest.email }}" maxlength="160">
+            </label>
+          </div>
+          <label class="field">
+            <span>Response</span>
+            <select name="rsvp_status">
+              <option value="pending" {% if guest.rsvp_status == "pending" %}selected{% endif %}>No response</option>
+              <option value="yes" {% if guest.rsvp_status == "yes" %}selected{% endif %}>Yes</option>
+              <option value="maybe" {% if guest.rsvp_status == "maybe" %}selected{% endif %}>Maybe</option>
+              <option value="no" {% if guest.rsvp_status == "no" %}selected{% endif %}>No</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Party size</span>
+            <input type="number" name="party_size" min="1" max="20" value="{{ guest.party_size }}">
+          </label>
+          <label class="field">
+            <span>Note</span>
+            <textarea name="note" maxlength="500" rows="2">{{ guest.note }}</textarea>
+          </label>
+          <button type="submit" class="btn btn-primary">Save guest</button>
+        </form>
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">{% if status_filter %}No guests match that filter.{% else %}No guests yet. Add names above, then send each person their invite.{% endif %}</p>
+  {% endif %}
+</section>
+
+{% if event.signup_enabled %}
+<section class="panel" id="bring-list">
+  <h2 class="section-title tight">{{ event.signup_title or "Bring-something list" }}</h2>
+  <div class="copy-row compact">
+    <input class="copy-input" type="text" readonly value="{{ signup_url }}" aria-label="Sign-up link">
+    <button type="button" class="btn btn-secondary copy-btn" data-link="{{ signup_url }}" data-status="signup-copy-status">Copy link</button>
+  </div>
+  <p class="copy-status" id="signup-copy-status" role="status" aria-live="polite"></p>
+
+  <h3 class="subhead">What's coming</h3>
+  {% if signup_summary %}
+  <ul class="summary-list">
+    {% for item in signup_summary %}
+    <li>
+      <div class="summary-main">
+        <strong>{{ item.candy }}</strong>
+        <span class="count">{{ item.count }}</span>
+      </div>
+      <p class="people">{{ item.people | join(", ") }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">Nothing signed up yet.</p>
+  {% endif %}
+
+  <h3 class="subhead">Everyone who added something</h3>
+  {% if signups %}
+  <ul class="response-list">
+    {% for signup in signups %}
+    <li class="response-row">
+      <div class="response-copy">
+        <strong>{{ signup.name }}</strong>
+        <span>{{ signup.candy }}</span>
+      </div>
+      <form
+        method="post"
+        action="/admin/candy/{{ signup.id }}/delete"
+        class="delete-form"
+        onsubmit="return confirm('Are you sure you want to remove this item?');"
+      >
+        <button type="submit" class="btn-icon-danger" aria-label="Remove item from {{ signup.name }}" title="Remove item">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2zm1 6h2v9h-2V9zm4 0h2v9h-2V9zM7 9h2v9H7V9zm-1 12h12a1 1 0 0 0 1-1V8H5v12a1 1 0 0 0 1 1z"/>
+          </svg>
+        </button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">Waiting on the first sign-up.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/app.js" defer></script>
+{% endblock %}

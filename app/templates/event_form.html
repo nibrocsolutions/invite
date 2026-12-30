@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel form-panel">
+  <p class="eyebrow">Host</p>
+  <h1 class="display display-sm">{{ title }}</h1>
+  <p class="lede">Guests will see these details on the event page and in their invite message.</p>
+
+  {% if error %}
+  <div class="alert" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="{{ action }}" class="stack-form">
+    <label class="field">
+      <span>Event name</span>
+      <input type="text" name="title" value="{{ values.title }}" maxlength="160" required>
+    </label>
+    <div class="field-row">
+      <label class="field">
+        <span>Date</span>
+        <input type="date" name="event_date" value="{{ values.event_date }}" required>
+      </label>
+      <label class="field">
+        <span>Time</span>
+        <input type="time" name="event_time" value="{{ values.event_time }}" required>
+      </label>
+    </div>
+    <label class="field">
+      <span>Location</span>
+      <input type="text" name="location" value="{{ values.location }}" maxlength="240">
+    </label>
+    <label class="field">
+      <span>Details for guests</span>
+      <textarea name="details" maxlength="2000" rows="4">{{ values.details }}</textarea>
+    </label>
+
+    <label class="check-field">
+      <input type="checkbox" name="signup_enabled" {% if values.signup_enabled %}checked{% endif %}>
+      <span>Let guests sign up to bring something</span>
+    </label>
+    <label class="field">
+      <span>Sign-up title</span>
+      <input type="text" name="signup_title" value="{{ values.signup_title }}" maxlength="160">
+    </label>
+    <label class="field">
+      <span>Sign-up prompt</span>
+      <input type="text" name="signup_prompt" value="{{ values.signup_prompt }}" maxlength="500">
+    </label>
+    <label class="field">
+      <span>Item label</span>
+      <input type="text" name="signup_item_label" value="{{ values.signup_item_label }}" maxlength="160">
+    </label>
+
+    <button type="submit" class="btn btn-primary btn-block">{% if event %}Save event{% else %}Create event{% endif %}</button>
+  </form>
+
+  {% if event %}
+  <form
+    method="post"
+    action="/admin/events/{{ event.id }}/delete"
+    class="danger-form"
+    onsubmit="return confirm('Delete this event, its guest list, and its sign-up list?');"
+  >
+    <button type="submit" class="btn btn-ghost">Delete event</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}
