@@ -33,3 +33,18 @@ def get_db() -> Generator[Session, None, None]:
         yield db
     finally:
         db.close()
+
+
+def prepare_database(bind=None) -> None:
+    from app.events import migrate_schema, seed_first_event
+    from app import models as _models  # noqa: F401
+
+    target = bind or engine
+    Base.metadata.create_all(bind=target)
+    migrate_schema(target)
+    session_factory = sessionmaker(bind=target, autoflush=False, autocommit=False)
+    db = session_factory()
+    try:
+        seed_first_event(db)
+    finally:
+        db.close()

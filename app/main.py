@@ -8,7 +8,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import settings
-from app.database import Base, engine
+from app.database import prepare_database
 from app.routes import router
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -30,7 +30,7 @@ class FreshStaticFiles(StaticFiles):
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     settings.data_dir.mkdir(parents=True, exist_ok=True)
-    Base.metadata.create_all(bind=engine)
+    prepare_database()
     yield
 
 
@@ -61,13 +61,10 @@ async def not_found(request: Request, _exc):
         "error.html",
         {
             "title": "Page not found",
-            "message": "That trail of gumdrops leads nowhere.",
+            "message": "That page could not be found.",
             "status_code": 404,
             "app_name": settings.app_name,
-            "event_title": settings.event_title,
-            "event_date_label": settings.event_date_label,
-            "event_time_label": settings.event_time_label,
-            "event_address": settings.event_address,
+            "footer_note": "Event invites and RSVPs",
         },
         status_code=404,
     )

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">You're invited</p>
+  <h1 class="display">{{ event.title }}</h1>
+  <p class="date-pill">{{ event_date_label }} · {{ event_time_label }}</p>
+  {% if event.location %}<p class="address">{{ event.location }}</p>{% endif %}
+  {% if event.details %}<p class="lede">{{ event.details }}</p>{% endif %}
+  <div class="cta-row">
+    <a class="btn btn-primary" href="#rsvp">RSVP</a>
+    {% if event.signup_enabled %}
+    <a class="btn btn-secondary" href="/e/{{ event.slug }}/bring">{{ event.signup_title or "Bring something" }}</a>
+    {% endif %}
+  </div>
+</section>
+
+{% if event.theme == "gingerbread" %}
+<section class="panel house-panel" aria-hidden="true">
+  {% include "_house.html" %}
+</section>
+{% endif %}
+
+<section class="panel share-panel">
+  <h2>Share this event</h2>
+  <p>Anyone with this link can see the details and RSVP. Personal invite links from the guest list are better when you want each reply tied to a name you already added.</p>
+  <div class="copy-row">
+    <input id="event-link" class="copy-input" type="text" readonly value="{{ event_url }}" aria-label="Event link">
+    <button type="button" class="btn btn-secondary copy-btn" data-link="{{ event_url }}" data-status="copy-status">Copy link</button>
+  </div>
+  <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+</section>
+
+<section class="panel form-panel" id="rsvp">
+  <p class="eyebrow">RSVP</p>
+  <h2 class="display display-sm">Will you be there?</h2>
+  <p class="lede">Yes, no, and maybe are all useful. You can change your answer later.</p>
+
+  {% if error %}
+  <div class="alert" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/e/{{ event.slug }}/rsvp" class="stack-form">
+    <label class="field">
+      <span>Your name</span>
+      <input type="text" name="name" value="{{ name }}" maxlength="120" required autocomplete="name">
+    </label>
+    {% include "_rsvp_fields.html" %}
+    <button type="submit" class="btn btn-primary btn-block">Send RSVP</button>
+  </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/app.js" defer></script>
+{% endblock %}

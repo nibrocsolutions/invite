@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Personal invite</p>
+  <h1 class="display">Hi {{ guest.name.split()[0] }}</h1>
+  <p class="lede">You're invited to {{ event.title }}.</p>
+  <p class="date-pill">{{ event_date_label }} · {{ event_time_label }}</p>
+  {% if event.location %}<p class="address">{{ event.location }}</p>{% endif %}
+  {% if event.details %}<p class="lede">{{ event.details }}</p>{% endif %}
+</section>
+
+<section class="panel form-panel">
+  <p class="eyebrow">Your RSVP</p>
+  {% if saved %}
+  <div class="notice" role="status">Your response is saved. You can change it anytime from this link.</div>
+  {% endif %}
+  {% if guest.rsvp_status != "pending" and not error %}
+  <p class="lede">Current answer: <strong>{{ guest.rsvp_status | capitalize }}</strong>{% if guest.rsvp_status in ["yes", "maybe"] %} · party of {{ guest.party_size }}{% endif %}.</p>
+  {% else %}
+  <p class="lede">Choose yes, no, or maybe. The host can see who still has not replied.</p>
+  {% endif %}
+
+  {% if error %}
+  <div class="alert" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/i/{{ guest.token }}" class="stack-form">
+    {% include "_rsvp_fields.html" %}
+    <button type="submit" class="btn btn-primary btn-block">Save RSVP</button>
+  </form>
+
+  {% if event.signup_enabled and guest.rsvp_status in ["yes", "maybe"] %}
+  <div class="cta-row">
+    <a class="btn btn-secondary" href="/e/{{ event.slug }}/bring">{{ event.signup_title or "Bring something" }}</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
