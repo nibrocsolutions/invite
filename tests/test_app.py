@@ -7,63 +7,32 @@ def test_health(client):
     assert response.json()["status"] == "ok"
 
 
-def test_home_lists_seeded_event(client):
+def test_home_points_guests_to_personal_invites(client):
     response = client.get("/")
     assert response.status_code == 200
-    assert "Gingerbread House Decorating Party" in response.text
-    assert "Sunday, December 13, 2026" in response.text
-    assert "/e/gingerbread-house-decorating-party" in response.text
+    assert "Open the invite link" in response.text
+    assert "Send RSVP" not in response.text
+    assert "/e/gingerbread-house-decorating-party" not in response.text
 
 
-def test_event_page_shows_details_and_rsvp(client):
+def test_event_page_shows_details_without_open_rsvp(client):
     response = client.get("/e/gingerbread-house-decorating-party")
     assert response.status_code == 200
     assert "Gingerbread House Decorating Party" in response.text
     assert "Sunday, December 13, 2026" in response.text
     assert "1:30 PM" in response.text
     assert "6008 Sweet Gum Drive, Wilmington, NC 28509" in response.text
-    assert "Copy link" in response.text
-    assert "Send RSVP" in response.text
+    assert "Copy link" not in response.text
+    assert "Share this event" not in response.text
+    assert "Send RSVP" not in response.text
+    assert "personal invite" in response.text.lower()
 
-
-def test_public_rsvp_records_yes_no_maybe(client):
-    yes = client.post(
+    closed = client.post(
         "/e/gingerbread-house-decorating-party/rsvp",
-        data={"name": "Alex", "rsvp_status": "yes", "party_size": "3", "note": "Bringing cocoa"},
+        data={"name": "Alex", "rsvp_status": "yes", "party_size": "1", "note": ""},
         follow_redirects=False,
     )
-    assert yes.status_code == 303
-    invite = client.get(yes.headers["location"])
-    assert invite.status_code == 200
-    assert "Your response is saved" in invite.text
-    assert "Alex" in invite.text
-
-    maybe = client.post(
-        "/e/gingerbread-house-decorating-party/rsvp",
-        data={"name": "Riley", "rsvp_status": "maybe", "party_size": "2", "note": ""},
-        follow_redirects=False,
-    )
-    assert maybe.status_code == 303
-
-    no = client.post(
-        "/e/gingerbread-house-decorating-party/rsvp",
-        data={"name": "Sam", "rsvp_status": "no", "party_size": "1", "note": "Out of town"},
-        follow_redirects=False,
-    )
-    assert no.status_code == 303
-
-    login(client)
-    dashboard = client.get("/admin")
-    assert "1 yes" in dashboard.text
-    assert "1 maybe" in dashboard.text
-    assert "1 no" in dashboard.text
-
-    event_page = client.get("/admin/events/1")
-    assert "Alex" in event_page.text
-    assert "Riley" in event_page.text
-    assert "Sam" in event_page.text
-    assert "Expected headcount" in event_page.text
-    assert ">5<" in event_page.text or "5" in event_page.text
+    assert closed.status_code == 404
 
 
 def test_guest_list_invite_and_no_response(client):
@@ -82,8 +51,9 @@ def test_guest_list_invite_and_no_response(client):
     assert "mailto:jordan@example.com" in dashboard.text
     assert "https://wa.me/19105550100" in dashboard.text
     assert "Copy invite" in dashboard.text
+    assert "Print invite" in dashboard.text
+    assert "Copy event link" not in dashboard.text
 
-    token_marker = 'href="/i/'
     # Personal link is copied from the dashboard data, so pull it from the copy button payload.
     start = dashboard.text.index("/i/")
     token = dashboard.text[start + 3 :].split('"', 1)[0].split("<", 1)[0]
@@ -283,10 +253,86 @@ def test_admin_requires_password_and_manages_signups(client):
     assert "Jordan" in after.text or "Sam" in after.text
 
 
-def test_rsvp_validation(client):
+def test_invite_rsvp_validation(client):
+    login(client)
+    client.post("/admin/events/1/guests", data={"name": "Alex", "phone": "", "email": ""})
+    dashboard = client.get("/admin/events/1")
+    start = dashboard.text.index("/i/")
+    token = dashboard.text[start + 3 :].split('"', 1)[0].split("<", 1)[0]
+
     response = client.post(
-        "/e/gingerbread-house-decorating-party/rsvp",
-        data={"name": "Alex", "rsvp_status": "later", "party_size": "1", "note": ""},
+        f"/i/{token}",
+        data={"rsvp_status": "later", "party_size": "1", "note": ""},
     )
     assert response.status_code == 400
     assert "yes, no, or maybe" in response.text.lower()
+
+    saved = client.post(
+        f"/i/{token}",
+        data={"rsvp_status": "yes", "party_size": "3", "note": "Bringing cocoa"},
+        follow_redirects=False,
+    )
+    assert saved.status_code == 303
+    invite = client.get(saved.headers["location"])
+    assert "Your response is saved" in invite.text
+    assert "Alex" in invite.text
+
+
+def test_printed_invite_pdf_requires_host_and_contains_guest_url(client):
+    login(client)
+    client.post(
+        "/admin/events/1/guests",
+        data={"name": "Paper Guest", "phone": "", "email": ""},
+    )
+    client.post(
+        "/admin/events/1/guests",
+        data={"name": "Phone Guest", "phone": "9105550100", "email": ""},
+    )
+    dashboard = client.get("/admin/events/1")
+    assert "Print 1 invite with no phone or email" in dashboard.text
+
+    import re
+
+    tokens = re.findall(r"/i/([A-Za-z0-9_-]+)", dashboard.text)
+    assert tokens
+    token = tokens[0]
+    # Guests are listed by name, so Paper Guest's invite is the first personal link.
+    assert "Paper Guest" in dashboard.text
+
+    guest_marker = 'href="/admin/events/1/guests/'
+    pdf_start = dashboard.text.index('/invite.pdf"')
+    before = dashboard.text[:pdf_start]
+    guest_id = before[before.rfind(guest_marker) + len(guest_marker) :]
+
+    locked = client.get(
+        f"/admin/events/1/guests/{guest_id}/invite.pdf",
+        follow_redirects=False,
+    )
+    # Still signed in from earlier login.
+    assert locked.status_code == 200
+    assert locked.headers["content-type"].startswith("application/pdf")
+    assert locked.content.startswith(b"%PDF")
+
+    from pypdf import PdfReader
+    from io import BytesIO
+
+    text = "\n".join(page.extract_text() or "" for page in PdfReader(BytesIO(locked.content)).pages)
+    assert "Paper Guest" in text
+    assert f"/i/{token}" in text
+    assert "Gingerbread House Decorating Party" in text
+
+    batch = client.get("/admin/events/1/print-invites.pdf")
+    assert batch.status_code == 200
+    batch_text = "\n".join(
+        page.extract_text() or "" for page in PdfReader(BytesIO(batch.content)).pages
+    )
+    assert "Paper Guest" in batch_text
+    assert "Phone Guest" not in batch_text
+
+    client.post("/admin/logout")
+    denied = client.get(
+        f"/admin/events/1/guests/{guest_id}/invite.pdf",
+        follow_redirects=False,
+    )
+    assert denied.status_code == 303
+    assert denied.headers["location"] == "/admin"

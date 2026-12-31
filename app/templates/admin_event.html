@@ -40,13 +40,13 @@
   </div>
   <p class="headcount">Expected headcount from yes and maybe replies: <strong>{{ summary.headcount }}</strong></p>
 
-  <h2 class="section-title">Share without a paid service</h2>
-  <p class="lede">Copy a link or open your own text, email, or WhatsApp app. Nothing is sent from this server, so there is no messaging bill.</p>
-  <div class="copy-row">
-    <input class="copy-input" type="text" readonly value="{{ event_url }}" aria-label="Public event link">
-    <button type="button" class="btn btn-secondary copy-btn" data-link="{{ event_url }}" data-status="event-copy-status">Copy event link</button>
+  <h2 class="section-title">Send personal invites</h2>
+  <p class="lede">Each guest has their own invite URL. Copy that message, or open your own text, email, or WhatsApp app. If you do not have a phone number or email, print a PDF with that guest's QR code.</p>
+  {% if print_count %}
+  <div class="cta-row">
+    <a class="btn btn-primary" href="/admin/events/{{ event.id }}/print-invites.pdf">Print {{ print_count }} invite{% if print_count != 1 %}s{% endif %} with no phone or email</a>
   </div>
-  <p class="copy-status" id="event-copy-status" role="status" aria-live="polite"></p>
+  {% endif %}
   {% if pending_messages %}
   <div class="cta-row">
     <button type="button" class="btn btn-secondary copy-btn" data-link="{{ pending_messages }}" data-status="pending-copy-status" data-copied="Reminder messages copied.">Copy reminders for no response</button>
@@ -131,7 +131,7 @@
         {% if guest.phone %}{{ guest.phone }}{% endif %}
         {% if guest.phone and guest.email %} · {% endif %}
         {% if guest.email %}{{ guest.email }}{% endif %}
-        {% if not guest.phone and not guest.email %}No phone or email yet — copy the personal link and send it however you like.{% endif %}
+        {% if not guest.phone and not guest.email %}No phone or email — print this guest's invite and hand it over.{% endif %}
         {% if guest.contacted_at %} · Last contacted{% endif %}
       </p>
       {% if guest.note %}<p class="guest-note">“{{ guest.note }}”</p>{% endif %}
@@ -161,6 +161,10 @@
           data-status="guest-status-{{ guest.id }}"
           data-copied="Personal RSVP link copied."
         >Copy link</button>
+        <a
+          class="btn {% if not guest.phone and not guest.email %}btn-primary{% else %}btn-ghost{% endif %}"
+          href="/admin/events/{{ event.id }}/guests/{{ guest.id }}/invite.pdf"
+        >Print invite</a>
       </div>
       <p class="copy-status" id="guest-status-{{ guest.id }}" role="status" aria-live="polite"></p>
 

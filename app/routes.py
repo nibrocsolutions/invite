@@ -14,9 +14,8 @@ from app.events import (
     clean_text,
     date_label,
     event_is_past,
-    event_url,
-    find_guest_by_name,
     guest_contact,
+    invite_url,
     new_token,
     parse_date,
     parse_guest_line,
@@ -29,6 +28,7 @@ from app.events import (
     valid_phone,
     when_label,
 )
+from app.invite_pdf import build_invite_pdf
 from app.models import (
     RSVP_CHOICES,
     RSVP_PENDING,
@@ -72,7 +72,6 @@ def _event_page(request: Request, event: Event, **extra) -> dict:
         event_when=when_label(event),
         event_address=event.location,
         event_details=event.details,
-        event_url=event_url(base, event),
         signup_url=signup_url(base, event) if event.signup_enabled else "",
         footer_note=f"{event.title} · {when_label(event)}",
         **extra,
@@ -245,21 +244,11 @@ def _signup_context(
 
 
 @router.get("/", response_class=HTMLResponse)
-def home(request: Request, db: Session = Depends(get_db)) -> HTMLResponse:
-    events = list(db.scalars(select(Event).order_by(Event.event_date.asc(), Event.event_time.asc())).all())
-    upcoming = [event for event in events if not event_is_past(event)]
-    past = [event for event in events if event_is_past(event)]
+def home(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(
         request,
         "home.html",
-        _page(
-            request,
-            title="Invite",
-            upcoming=upcoming,
-            past=past,
-            date_label=date_label,
-            time_label=time_label,
-        ),
+        _page(request, title="Invite"),
     )
 
 
@@ -271,81 +260,8 @@ def event_page(request: Request, slug: str, db: Session = Depends(get_db)) -> HT
     return templates.TemplateResponse(
         request,
         "event.html",
-        _event_page(
-            request,
-            event,
-            title=event.title,
-            error=None,
-            name="",
-            rsvp_status="",
-            party_size=1,
-            note="",
-        ),
+        _event_page(request, event, title=event.title),
     )
-
-
-@router.post("/e/{slug}/rsvp", response_class=HTMLResponse)
-def event_rsvp(
-    request: Request,
-    slug: str,
-    name: str = Form(...),
-    rsvp_status: str = Form(...),
-    party_size: str = Form("1"),
-    note: str = Form(""),
-    db: Session = Depends(get_db),
-) -> HTMLResponse:
-    event = _get_event(db, slug)
-    if event is None:
-        return _not_found(request, "That event could not be found.")
-
-    cleaned_name = clean_text(name)
-    cleaned_note = clean_text(note)
-    status = rsvp_status if rsvp_status in RSVP_CHOICES else ""
-    error = None
-    if not cleaned_name:
-        error = "Add your name so the host knows who is responding."
-    elif len(cleaned_name) > 120:
-        error = "That name is a bit long."
-    elif not status:
-        error = "Choose yes, no, or maybe."
-    elif len(cleaned_note) > 500:
-        error = "Keep your note under 500 characters."
-
-    matches = find_guest_by_name(list(event.guests), cleaned_name) if cleaned_name else []
-    if error is None and len(matches) > 1:
-        error = "More than one guest has that name. Please use the personal invite link you were sent."
-
-    if error:
-        return templates.TemplateResponse(
-            request,
-            "event.html",
-            _event_page(
-                request,
-                event,
-                title=event.title,
-                error=error,
-                name=cleaned_name,
-                rsvp_status=status,
-                party_size=_parse_party_size(party_size, status or "yes"),
-                note=cleaned_note,
-            ),
-            status_code=400,
-        )
-
-    if matches:
-        guest = matches[0]
-    else:
-        guest = Guest(event_id=event.id, name=cleaned_name, token=new_token())
-        db.add(guest)
-
-    apply_rsvp(
-        guest,
-        status,
-        party_size=_parse_party_size(party_size, status),
-        note=cleaned_note,
-    )
-    db.commit()
-    return RedirectResponse(url=f"/i/{guest.token}?saved=1", status_code=303)
 
 
 @router.get("/i/{token}", response_class=HTMLResponse)
@@ -876,6 +792,7 @@ def _dashboard_context(
             for guest in guests
             if guest.rsvp_status == RSVP_PENDING
         ),
+        print_count=sum(1 for guest in guests if not guest.phone and not guest.email),
     )
 
 
@@ -1034,6 +951,91 @@ def admin_update_guest(
         url=f"/admin/events/{event_id}?saved={guest.id}#guest-{guest.id}",
         status_code=303,
     )
+
+
+def _pdf_filename(value: str) -> str:
+    cleaned = "".join(ch if ch.isalnum() or ch in "-_" else "-" for ch in value).strip("-")
+    return cleaned or "invite"
+
+
+def _invite_pdf_page(event: Event, guest: Guest, base: str) -> dict:
+    return {
+        "guest_name": guest.name,
+        "event_title": event.title,
+        "when": when_label(event),
+        "location": event.location,
+        "details": event.details,
+        "invite_url": invite_url(base, guest),
+    }
+
+
+def _pdf_response(payload: bytes, filename: str) -> Response:
+    return Response(
+        content=payload,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.get("/admin/events/{event_id}/guests/{guest_id}/invite.pdf")
+def admin_guest_invite_pdf(
+    request: Request,
+    event_id: int,
+    guest_id: int,
+    db: Session = Depends(get_db),
+):
+    redirect = _admin_redirect(request)
+    if redirect:
+        return redirect
+    event = db.get(Event, event_id)
+    guest = db.get(Guest, guest_id)
+    if event is None or guest is None or guest.event_id != event_id:
+        return _not_found(request, "That guest invite could not be found.")
+
+    from app.models import utcnow
+
+    guest.contacted_at = utcnow()
+    db.commit()
+    payload = build_invite_pdf([_invite_pdf_page(event, guest, _public_base(request))])
+    filename = f"invite-{_pdf_filename(guest.name)}.pdf"
+    return _pdf_response(payload, filename)
+
+
+@router.get("/admin/events/{event_id}/print-invites.pdf")
+def admin_print_invites_pdf(
+    request: Request,
+    event_id: int,
+    db: Session = Depends(get_db),
+):
+    redirect = _admin_redirect(request)
+    if redirect:
+        return redirect
+    event = _get_event_by_id(db, event_id)
+    if event is None:
+        return _not_found(request, "That event could not be found.")
+
+    guests = [
+        guest
+        for guest in event.guests
+        if not guest.phone and not guest.email
+    ]
+    if not guests:
+        return RedirectResponse(
+            url=f"/admin/events/{event.id}?notice=No+guests+need+a+printed+invite",
+            status_code=303,
+        )
+
+    from app.models import utcnow
+
+    now = utcnow()
+    pages = []
+    for guest in guests:
+        guest.contacted_at = now
+        pages.append(_invite_pdf_page(event, guest, _public_base(request)))
+    db.commit()
+    payload = build_invite_pdf(pages)
+    filename = f"printed-invites-{_pdf_filename(event.slug)}.pdf"
+    return _pdf_response(payload, filename)
 
 
 @router.post("/admin/events/{event_id}/guests/{guest_id}/delete")
