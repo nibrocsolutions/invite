@@ -38,16 +38,17 @@ docker compose down
 
 - Host dashboard to create and edit events
 - Guest list with name, optional phone, and optional email
-- Personal RSVP link for each guest
+- Personal invite URL for each guest; RSVP happens only from that link
 - Responses tracked as yes, no, maybe, or no response
 - Headcount from yes and maybe replies, including party size
 - Free contact options: copy the invite, or open the phone's text, email, or WhatsApp app
+- Printable PDF invite with a QR code when the host does not have a phone number or email
 - Reminder text for guests who have not replied
 - Optional bring-something list, used for the candy sign-up on the first party
 - SQLite data stored in a Docker volume
 - Multi-arch image (amd64 + arm64) for Pi and desktop
 
-Invites are not sent by a paid SMS or email service. The host copies a message or opens their own messaging app with the invite already filled in.
+Invites are not sent by a paid SMS or email service. The host copies a personal invite or opens their own messaging app. Guests without a phone number or email get a printable PDF whose QR code opens that guest's invite URL. The public event page shows details only. It does not offer a share link or an open RSVP form.
 
 ## Quick start (local)
 
@@ -77,9 +78,10 @@ Default host password: `changeme` (set `ADMIN_PASSWORD` in `.env`).
 
 | Path | Who | What |
 | --- | --- | --- |
-| `/` | Everyone | Event list |
-| `/e/<event>` | Guests | Event details and open RSVP |
+| `/` | Everyone | How to open a personal invite |
+| `/e/<event>` | Anyone with the address | Event details, with no open RSVP |
 | `/i/<token>` | Invited guest | Personal invite and RSVP |
+| `/admin/events/<id>/guests/<guest>/invite.pdf` | Host | Printable invite with that guest's QR code |
 | `/e/<event>/bring` | Guests | Optional bring-something list |
 | `/candy` | Guests | Shortcut to the first party's candy list |
 | `/admin` | Host | Events, guest lists, and RSVP totals |

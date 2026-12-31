@@ -158,6 +158,10 @@ body.wide-shell .shell {
   font-size: 1.05rem;
 }
 
+.lede + .lede {
+  margin-top: 0.75rem;
+}
+
 .cta-row {
   display: flex;
   flex-wrap: wrap;

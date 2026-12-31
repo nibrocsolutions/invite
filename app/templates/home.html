@@ -1,47 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="hero">
-  <p class="eyebrow">Gatherings</p>
+  <p class="eyebrow">Personal invites</p>
   <h1 class="display">You're invited</h1>
-  <p class="lede">Open an event to see the details and send your RSVP. Hosts can set up a guest list and follow every yes, no, maybe, and missing reply.</p>
+  <p class="lede">Open the invite link the host sent you, or scan the QR code on your printed invite. Each invite belongs to one guest, and that is where you RSVP.</p>
   {% if is_admin %}
   <div class="cta-row">
-    <a class="btn btn-primary" href="/admin/events/new">Create an event</a>
-    <a class="btn btn-secondary" href="/admin">Host dashboard</a>
+    <a class="btn btn-primary" href="/admin">Host dashboard</a>
+    <a class="btn btn-secondary" href="/admin/events/new">Create an event</a>
   </div>
-  {% endif %}
-</section>
-
-<section class="panel">
-  <h2 class="section-title tight">Upcoming</h2>
-  {% if upcoming %}
-  <ul class="event-list">
-    {% for event in upcoming %}
-    <li>
-      <a class="event-card" href="/e/{{ event.slug }}">
-        <strong>{{ event.title }}</strong>
-        <span>{{ date_label(event) }} · {{ time_label(event) }}</span>
-        {% if event.location %}<span>{{ event.location }}</span>{% endif %}
-      </a>
-    </li>
-    {% endfor %}
-  </ul>
-  {% else %}
-  <p class="empty">No upcoming events yet.{% if is_admin %} Create one from the host dashboard.{% endif %}</p>
-  {% endif %}
-
-  {% if past %}
-  <h2 class="section-title">Earlier</h2>
-  <ul class="event-list">
-    {% for event in past %}
-    <li>
-      <a class="event-card" href="/e/{{ event.slug }}">
-        <strong>{{ event.title }}</strong>
-        <span>{{ date_label(event) }} · {{ time_label(event) }}</span>
-      </a>
-    </li>
-    {% endfor %}
-  </ul>
   {% endif %}
 </section>
 {% endblock %}
